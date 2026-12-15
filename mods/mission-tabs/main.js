@@ -1,6 +1,6 @@
 import { View, div, svg, image, PathBuilder, Background } from "gpui-kit";
 import { Button, h_flex, v_flex, ScrollHandle } from "gpui-base";
-import { spaces, agents, panes, checking, run, openOverlay, closeOverlay, props, theme, window, shared, setShared, layout, settings } from "herdr";
+import { spaces, agents, panes, checking, run, openOverlay, closeOverlay, props, theme, window, shared, setShared, layout, settings, nextCommand } from "herdr";
 import { SIDEBAR, DEFAULT_SIDEBAR_WIDTH, expanded, findNode, railWidth, sidebarMode, sidebarWidthKey, resizeSidebar, rememberWidth, toggleSidebar, hideSidebar, showSidebar } from "./sidebar.js";
 
 const COLUMN_ORDERS = [
@@ -77,6 +77,42 @@ function savedPanels() {
   return {};
 }
 
+const CHROME_NODES = {
+  light: { chrome: "#f2f2f2", panel: "#ffffff", divider: "#e2e3e6" },
+  dark: { chrome: "#14161a", panel: "#1b1e24", divider: "#2a2f3a" },
+};
+
+function isDarkChrome(root = layout()) {
+  const bg = root?.background;
+  if (typeof bg === "string" && /^#[0-9a-f]{6}/i.test(bg)) {
+    const [r, g, b] = [1, 3, 5].map(i => parseInt(bg.slice(i, i + 2), 16));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b < 128;
+  }
+  return shared("mission.appearance") === "dark";
+}
+
+function applyChromeMode(dark) {
+  const root = layout();
+  if (!root) return;
+  const clone = JSON.parse(JSON.stringify(root));
+  const c = dark ? CHROME_NODES.dark : CHROME_NODES.light;
+  clone.background = c.chrome;
+  const sidebar = findNode(clone, "sidebar");
+  if (sidebar) sidebar.background = c.chrome;
+  const sidebarLists = findNode(clone, "sidebar-lists");
+  if (sidebarLists?.divider) sidebarLists.divider.color = c.divider;
+  const panel = findNode(clone, "panel");
+  if (panel) panel.background = c.panel;
+  const cols = findNode(clone, "columns");
+  if (cols) {
+    cols.background = c.panel;
+    if (cols.corners) cols.corners.outside = c.chrome;
+    if (cols.divider) cols.divider.color = c.divider;
+  }
+  setShared("mission.appearance", dark ? "dark" : "light");
+  run("layout.set", { layout: clone });
+}
+
 const PAPER_LIGHT = {
   background: "#ffffff",
   canvas: "#f5f5f5",
@@ -108,7 +144,40 @@ const PAPER_LIGHT = {
   ansi5: "#8250df",
   ansi6: "#0e7490",
 };
-function lightTheme() { return { ...theme(), ...PAPER_LIGHT }; }
+const DARK_CHROME = {
+  background: "#1b1e24",
+  canvas: "#14161a",
+  chrome: "#14161a",
+  surface: "#22262e",
+  popover: "#1f232b",
+  raised: "#2b313c",
+  hover: "#2a303b",
+  selected: "#313846",
+  border: "#2e3440",
+  input: "#3d4554",
+  foreground: "#e6edf3",
+  muted: "#9aa5b4",
+  dim: "#7c8696",
+  accent: "#58a6ff",
+  accent_foreground: "#0d1117",
+  solid: "#e6edf3",
+  solid_foreground: "#14161a",
+  selection: "#1f3b5c",
+  working: "#e3b341",
+  blocked: "#ff7b72",
+  done: "#58a6ff",
+  idle: "#7d8590",
+  unknown: "#6e7681",
+  ansi1: "#ff7b72",
+  ansi2: "#56d364",
+  ansi3: "#e3b341",
+  ansi4: "#58a6ff",
+  ansi5: "#bc8cff",
+  ansi6: "#39c5cf",
+};
+function chromeTheme(root = layout()) {
+  return { ...theme(), ...(isDarkChrome(root) ? DARK_CHROME : PAPER_LIGHT) };
+}
 
 export default class Tabs extends View {
   init(_props, cx) {
@@ -129,6 +198,17 @@ export default class Tabs extends View {
     this.shown = [];
     this.widths = new Map();
     this.edges = { left: [], right: [] };
+    if (!checking()) {
+      cx.spawn(async cx => {
+        for (;;) {
+          const cmd = await nextCommand();
+          if (cmd === "toggle_appearance") applyChromeMode(!isDarkChrome());
+          else if (cmd === "dark") applyChromeMode(true);
+          else if (cmd === "light") applyChromeMode(false);
+          cx.notify();
+        }
+      });
+    }
   }
 
   // The scroll position only settles after layout: look once things have moved.
@@ -311,6 +391,7 @@ export default class Tabs extends View {
     const boardOn = Boolean(panelNode && !panelNode.hidden && bodyNode?.active === "board");
     const filesOn = Boolean(panelNode && !panelNode.hidden && bodyNode?.active === "files");
     const termOn = Boolean(mainNode && !mainNode.hidden);
+    const dark = isDarkChrome(root);
 
     return v_flex().id("column-order-menu").track_focus(this.columnMenu.focus).w_full().min_h(0).p(6).gap(3).bg(t.popover).text_size(12.5)
       .on_key_down((e, cx) => {
@@ -349,11 +430,23 @@ export default class Tabs extends View {
           .on_click((_e, cx) => { this.toggleTerminal(cx); close(); })
           .child("Terminal")
           .child(div().text_size(11).text_color(termOn ? t.accent : t.dim).child(termOn ? "Shown" : "Hidden"))
+      )
+      .child(div().my(3).h(1).bg(t.border))
+      .child(
+        h_flex().id("col-toggle-appearance").h(29).px(8).gap(8).rounded(6).items_center().justify_between()
+          .text_color(t.foreground).hover(s => s.bg(t.hover)).cursor_pointer()
+          .on_click(() => { applyChromeMode(!dark); close(); })
+          .child(h_flex().items_center().gap(7)
+            .child(svg(`mods/mission-tabs/${dark ? "sun" : "moon"}.svg`).size(13).text_color(t.muted))
+            .child("Chrome appearance"))
+          .child(div().text_size(11).text_color(t.accent).child(dark ? "Dark" : "Light"))
       );
   }
 
   render(cx) {
-    const t = lightTheme();
+    const root = layout();
+    const dark = isDarkChrome(root);
+    const t = chromeTheme(root);
     if (this.menu) return this.renderMenu(t);
     if (this.columnMenu) return this.renderColumnMenu(t);
     const space = spaces().find(p => p.active);
@@ -361,7 +454,7 @@ export default class Tabs extends View {
     const active = shown.findIndex(tab => tab.active);
     const selected = shown[active]?.id;
     const allPanes = panes();
-    const root = layout(), sidebar = findNode(root, SIDEBAR.id), w = window();
+    const sidebar = findNode(root, SIDEBAR.id), w = window();
     rememberWidth(root, sidebar);
     this.syncSidebar(sidebar);
     // Tabs span the full top bar, so always leave room for macOS traffic lights on the left.
@@ -384,8 +477,8 @@ export default class Tabs extends View {
     const captionWidth = w?.buttons && compact ? 3 * 20 + 2 * 4 : captions;
     const tabRoom = rowWidth - left - right - restore - captionWidth - 28;
     // Keep room for the active tab before giving any of it to the panels.
-    const panelWidths = (enabled.includes("files") ? 64 : 0) + (enabled.includes("board") ? 76 : 0) + 92 + 34;
-    const iconWidths = (enabled.filter(panel => panel === "files" || panel === "board").length + 2) * 32;
+    const panelWidths = (enabled.includes("files") ? 64 : 0) + (enabled.includes("board") ? 76 : 0) + 92 + 30 + 34;
+    const iconWidths = (enabled.filter(panel => panel === "files" || panel === "board").length + 3) * 32;
     const panelLabels = tabRoom >= 110 + panelWidths;
     const panelIcons = panelLabels || tabRoom >= 110 + iconWidths;
     const tabWidth = tabRoom - (panelLabels ? panelWidths : panelIcons ? iconWidths : 0);
@@ -489,10 +582,16 @@ export default class Tabs extends View {
       .on_click((_e, cx) => this.toggleTerminal(cx))
       .child(svg("mods/workspace-chrome/terminal.svg").size(14))
       .when(panelLabels, el => el.child("Terminal"));
+    const themeButton = h_flex().id("panel-appearance").h(28).px(7).flex_none().items_center().justify_center().rounded(7)
+      .accessibility_label(dark ? "Switch to light mode" : "Switch to dark mode")
+      .tooltip(dark ? "Switch to light mode" : "Switch to dark mode")
+      .text_color(t.muted).hover(s => s.bg(t.hover).text_color(t.foreground)).on_mouse_down("left", stop)
+      .on_click(() => applyChromeMode(!dark))
+      .child(svg(`mods/mission-tabs/${dark ? "sun" : "moon"}.svg`).size(14));
     const columnsButton = h_flex().id("panel-columns").h(28).px(7).flex_none().items_center().justify_center().rounded(7)
       .accessibility_label("Column order").tooltip("Reorder columns & toggle panels")
       .text_color(t.muted).hover(s => s.bg(t.hover).text_color(t.foreground)).on_mouse_down("left", stop)
-      .on_click(() => openOverlay({ mod: "mission-tabs", kind: "popup", width: 256, height: 342, props: { columnMenu: true } }))
+      .on_click(() => openOverlay({ mod: "mission-tabs", kind: "popup", width: 256, height: 382, props: { columnMenu: true } }))
       .child(svg("mods/workspace-chrome/panel-left.svg").size(14));
     const windowIcon = name => svg(`mods/tabs/win-${name}.svg`).size(windows && !compact ? 16 : 14);
     const captionSize = compact ? 20 : windows ? 28 : 22;
@@ -525,6 +624,7 @@ export default class Tabs extends View {
         .when(panelIcons && enabled.includes("files"), el => el.child(panelButton("files", "Files", "mods/files/file.svg")))
         .when(panelIcons && enabled.includes("board"), el => el.child(panelButton("board", "Board", "mods/workspace-chrome/layers.svg", boardHiddenDot, hasBlocked ? t.blocked : t.working)))
         .when(panelIcons, el => el.child(terminalButton))
+        .child(themeButton)
         .child(columnsButton)
         .when(w?.buttons, el => el.child(h_flex().ml(compact ? 0 : 16).gap(compact ? 4 : 8).flex_none()
           .child(button("minimize", windowIcon("min"), "Minimize", () => run("window.minimize"), !windows, captionSize))

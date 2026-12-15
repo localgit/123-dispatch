@@ -1,8 +1,12 @@
 {
   "place": "none",
-  "title": "Sheet tabs",
-  "cloned_from": {
-    "name": "sheet-tabs",
-    "version": "0.1.21"
-  }
+  "title": "Mission tabs",
+  "palette": [
+    {
+      "title": "Toggle light/dark chrome",
+      "command": "mission-tabs.toggle_appearance",
+      "group": "Mission Control",
+      "words": "theme dark light mode appearance"
+    }
+  ]
 }

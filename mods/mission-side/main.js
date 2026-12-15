@@ -1,10 +1,19 @@
 import { View, div, image } from "gpui-kit";
 import { h_flex, v_flex, ScrollHandle } from "gpui-base";
-import { agents, checking, keys, layout, openOverlay, props, run, spaces, theme, updates, window } from "herdr";
+import { agents, checking, keys, layout, openOverlay, props, run, shared, spaces, theme, updates, window } from "herdr";
 import { AgentList, groupedBySpace, agentScopeSpaceOnly, toggleAgentScope } from "./agents.js";
 import { SidebarMenu, formatShortcut, icon } from "./menus.js";
 import { SpaceList, spaceSortLabel, cycleSpaceSort } from "./spaces.js";
 import { SIDEBAR, DEFAULT_SIDEBAR_WIDTH, expanded, findNode, sidebarMode, rememberWidth, toggleSidebar } from "./sidebar.js";
+
+function isDarkChrome(root = layout()) {
+  const bg = root?.background;
+  if (typeof bg === "string" && /^#[0-9a-f]{6}/i.test(bg)) {
+    const [r, g, b] = [1, 3, 5].map(i => parseInt(bg.slice(i, i + 2), 16));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b < 128;
+  }
+  return shared("mission.appearance") === "dark";
+}
 
 const PAPER_LIGHT = {
   background: "#ffffff",
@@ -37,7 +46,40 @@ const PAPER_LIGHT = {
   ansi5: "#8250df",
   ansi6: "#0e7490",
 };
-function lightTheme() { return { ...theme(), ...PAPER_LIGHT }; }
+const DARK_CHROME = {
+  background: "#1b1e24",
+  canvas: "#14161a",
+  chrome: "#14161a",
+  surface: "#22262e",
+  popover: "#1f232b",
+  raised: "#2b313c",
+  hover: "#2a303b",
+  selected: "#313846",
+  border: "#2e3440",
+  input: "#3d4554",
+  foreground: "#e6edf3",
+  muted: "#9aa5b4",
+  dim: "#7c8696",
+  accent: "#58a6ff",
+  accent_foreground: "#0d1117",
+  solid: "#e6edf3",
+  solid_foreground: "#14161a",
+  selection: "#1f3b5c",
+  working: "#e3b341",
+  blocked: "#ff7b72",
+  done: "#58a6ff",
+  idle: "#7d8590",
+  unknown: "#6e7681",
+  ansi1: "#ff7b72",
+  ansi2: "#56d364",
+  ansi3: "#e3b341",
+  ansi4: "#58a6ff",
+  ansi5: "#bc8cff",
+  ansi6: "#39c5cf",
+};
+function chromeTheme(root = layout()) {
+  return { ...theme(), ...(isDarkChrome(root) ? DARK_CHROME : PAPER_LIGHT) };
+}
 
 export default class SheetSide extends View {
   init(_props, cx) {
@@ -213,9 +255,9 @@ export default class SheetSide extends View {
   }
 
   render() {
-    const t = lightTheme();
-    if (this.menu) return this.menu.render(t);
     const root = layout();
+    const t = chromeTheme(root);
+    if (this.menu) return this.menu.render(t);
     const node = findNode(root, SIDEBAR.id);
     const width = node?.size?.px ?? DEFAULT_SIDEBAR_WIDTH;
     const narrow = !expanded(width);

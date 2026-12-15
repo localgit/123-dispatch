@@ -12,6 +12,7 @@ import {
   window,
   props,
   run,
+  shared,
   checking,
   exec,
 } from "herdr";
@@ -99,6 +100,15 @@ function cleanLiveTitle(a) {
   return raw;
 }
 
+function isDarkChrome(root = layout()) {
+  const bg = root?.background;
+  if (typeof bg === "string" && /^#[0-9a-f]{6}/i.test(bg)) {
+    const [r, g, b] = [1, 3, 5].map(i => parseInt(bg.slice(i, i + 2), 16));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b < 128;
+  }
+  return shared("mission.appearance") === "dark";
+}
+
 const PAPER_LIGHT = {
   background: "#ffffff",
   canvas: "#f5f5f5",
@@ -130,7 +140,50 @@ const PAPER_LIGHT = {
   ansi5: "#8250df",
   ansi6: "#0e7490",
 };
-function lightTheme() { return { ...theme(), ...PAPER_LIGHT }; }
+const DARK_CHROME = {
+  background: "#1b1e24",
+  canvas: "#14161a",
+  chrome: "#14161a",
+  surface: "#22262e",
+  popover: "#1f232b",
+  raised: "#2b313c",
+  hover: "#2a303b",
+  selected: "#313846",
+  border: "#2e3440",
+  input: "#3d4554",
+  foreground: "#e6edf3",
+  muted: "#9aa5b4",
+  dim: "#7c8696",
+  accent: "#58a6ff",
+  accent_foreground: "#0d1117",
+  solid: "#e6edf3",
+  solid_foreground: "#14161a",
+  selection: "#1f3b5c",
+  working: "#e3b341",
+  blocked: "#ff7b72",
+  done: "#58a6ff",
+  idle: "#7d8590",
+  unknown: "#6e7681",
+  ansi1: "#ff7b72",
+  ansi2: "#56d364",
+  ansi3: "#e3b341",
+  ansi4: "#58a6ff",
+  ansi5: "#bc8cff",
+  ansi6: "#39c5cf",
+};
+function chromeTheme(root = layout()) {
+  return { ...theme(), ...(isDarkChrome(root) ? DARK_CHROME : PAPER_LIGHT) };
+}
+
+function normalizePackets(board) {
+  if (!board) return [];
+  if (Array.isArray(board.packets)) return board.packets;
+  const active = Array.isArray(board.active) ? board.active : [];
+  const completed = Array.isArray(board.completed)
+    ? board.completed.map(p => ({ ...p, status: p.status || "done" }))
+    : [];
+  return [...active, ...completed];
+}
 
 export default class PacketBoard extends View {
   init(_props, cx) {
@@ -179,7 +232,7 @@ export default class PacketBoard extends View {
       this.loadBoard(cwd, on, cx);
     } else {
       // Refresh relative elapsed timers smoothly while active passes exist.
-      const hasActive = (this.board?.packets ?? []).some(
+      const hasActive = normalizePackets(this.board).some(
         p => p.status !== "done" && p.status !== "completed" && p.status !== "accepted"
       );
       if (hasActive) cx.notify();
@@ -281,7 +334,7 @@ export default class PacketBoard extends View {
   }
 
   render(cx) {
-    const t = lightTheme();
+    const t = chromeTheme();
     const { space, cwd, on } = activeSpaceLocation();
     const nextKey = `${on ?? ""}|${cwd ?? ""}`;
     if (!checking() && nextKey !== this.spaceKey) {
@@ -296,7 +349,7 @@ export default class PacketBoard extends View {
       ? agents().filter(a => a.space === space.id)
       : agents();
 
-    const packets = Array.isArray(this.board?.packets) ? this.board.packets : [];
+    const packets = normalizePackets(this.board);
     const activePackets = packets.filter(
       p => p.status !== "done" && p.status !== "completed" && p.status !== "accepted"
     );

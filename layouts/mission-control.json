@@ -240,7 +240,8 @@
                         "props": {
                           "bare": true
                         }
-                      }
+                      },
+                      "background": "#1b1e24"
                     },
                     {
                       "id": "board",

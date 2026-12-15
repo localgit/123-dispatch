@@ -2,7 +2,16 @@
 
 A calm, high-signal 3-column layout for [Herdr Desktop](https://herdr.dev) designed for running multiple spaces and multi-agent teams side by side.
 
-- **Light chrome + pure-black terminal:** keeps your Spaces list, Agents list, and Mission Control board crisp and scannable in light mode while giving every live terminal a true `#000000` background with high-contrast ANSI colors.
+![Herdr Mission Control (Light Chrome + Pure-Black Terminal)](preview.png)
+
+<details>
+<summary>Dark Chrome preview (1-click toggle in the top bar)</summary>
+
+![Herdr Mission Control (Dark Chrome + Pure-Black Terminal)](preview-dark.png)
+
+</details>
+
+- **Light / Dark chrome toggle + pure-black terminal:** click the **Moon / Sun** button in the top bar (or run **Toggle light/dark chrome** from the Command Palette) to switch the sidebar, tabs, and board between crisp light mode and sleek dark slate, while every live terminal stays true `#000000` with high-contrast ANSI colors.
 - **Smart Spaces sorting & live status:** cycle **Active → Recent → Newest → A–Z → Manual** right from the `Spaces` header, with full readable space names, compact git ahead/behind counts (`↑N`), and live working/blocked/done indicators.
 - **Decluttered Agents list:** ordered **Needs you → Working → Done → Idle**, showing each agent's space color swatch + full role name first, plus a 1-click **`All / This space`** filter.
 - **Mission Control board (`packet-board`):** works out of the box with zero setup using Herdr's native live agent status, and unlocks rich milestones, handoff cards, and clickable receipts whenever a space writes `artifacts/board.json`.
@@ -29,14 +38,14 @@ Ask any coding agent running in Herdr:
 
 ## Optional Rich Mode (`artifacts/board.json`)
 
-Mission Control works immediately in any space without `board.json`. To unlock structured goal/phase headers, handoff cards, completed history, and clickable `Receipt` / `Open` buttons, add a short instruction to your agent prompt or `AGENTS.md` to maintain `artifacts/board.json`:
+Mission Control works immediately in any space without `board.json`. To unlock structured goal/phase headers, handoff cards, completed history, and clickable `Receipt` / `Open` buttons, add a short instruction to your agent prompt or `AGENTS.md` to maintain `artifacts/board.json` (both a unified `packets` array and split `active`/`completed` arrays are supported):
 
 ```json
 {
   "feature": "Feature or Milestone Name",
   "phase": "Current phase or status summary",
   "branch": "feat/my-branch",
-  "active": [
+  "packets": [
     {
       "id": "p1",
       "from": "Lead",
@@ -50,18 +59,29 @@ Mission Control works immediately in any space without `board.json`. To unlock s
       ],
       "artifact": "artifacts/build.v1.md",
       "updated_at": "2026-12-14T12:00:00Z"
-    }
-  ],
-  "completed": [
+    },
     {
       "id": "c1",
       "from": "Lead",
       "to": "Reviewer",
       "title": "Independent review accepted",
+      "status": "done",
       "summary": "All tests passing",
       "receipt": "artifacts/review.v1.md"
     }
   ]
+}
+```
+
+## Optional Keybinding
+
+You can bind the light/dark chrome toggle in `~/.config/herdr-app/keys.json` if desired:
+
+```json
+{
+  "global": {
+    "cmd-shift-d": "mission-tabs:toggle_appearance"
+  }
 }
 ```
 
