@@ -414,7 +414,7 @@ export default class Tabs extends View {
         h_flex().id("col-toggle-board").h(29).px(8).gap(8).rounded(6).items_center().justify_between()
           .text_color(t.foreground).hover(s => s.bg(t.hover)).cursor_pointer()
           .on_click((_e, cx) => { this.choosePanel(space, boardOn ? null : "board", cx); close(); })
-          .child("Mission Control")
+          .child("123 Dispatch")
           .child(div().text_size(11).text_color(boardOn ? t.accent : t.dim).child(boardOn ? "Shown" : "Hidden"))
       )
       .child(

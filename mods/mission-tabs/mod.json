@@ -1,11 +1,11 @@
 {
   "place": "none",
-  "title": "Mission tabs",
+  "title": "123 Dispatch tabs",
   "palette": [
     {
       "title": "Toggle light/dark chrome",
       "command": "mission-tabs.toggle_appearance",
-      "group": "Mission Control",
+      "group": "123 Dispatch",
       "words": "theme dark light mode appearance"
     }
   ]

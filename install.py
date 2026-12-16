@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Safely validate and install the Mission Control layout for Herdr Desktop."""
+"""Safely validate and install the 123 Dispatch layout for Herdr Desktop."""
 
 import argparse
 import os
@@ -10,11 +10,11 @@ import sys
 
 ROOT = Path(__file__).resolve().parent
 HOME_DIR = Path(os.environ.get("HERDR_APP_HOME", "~/.config/herdr-app")).expanduser()
-LAYOUT_NAME = "mission-control"
+LAYOUT_NAME = "123-dispatch"
 MODS = ("mission-side", "mission-tabs", "packet-board")
 SINGLE_FILES = (
-    Path("layouts/mission-control.json"),
-    Path("layouts/mission-control.svg"),
+    Path("layouts/123-dispatch.json"),
+    Path("layouts/123-dispatch.svg"),
     Path("themes/terminal-black.json"),
 )
 SKIP_NAMES = {".DS_Store", "gpui-kit.d.ts", "jsconfig.json"}
@@ -33,7 +33,7 @@ def collect_files():
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dry-run", action="store_true", help="Validate mods and list files without copying.")
-    parser.add_argument("--force", action="store_true", help="Overwrite existing Mission Control files if present.")
+    parser.add_argument("--force", action="store_true", help="Overwrite existing 123 Dispatch files if present.")
     parser.add_argument("--no-select", action="store_true", help="Install without switching the active Herdr layout.")
     args = parser.parse_args(argv)
 
@@ -67,7 +67,7 @@ def main(argv=None):
         subprocess.run([app, "do", "layout.switch", "--name", LAYOUT_NAME], check=True)
         print(f"Selected '{LAYOUT_NAME}'. Switch back anytime in Settings -> Look.")
     else:
-        print(f"Open Herdr Desktop and select 'Mission Control' ({LAYOUT_NAME}) in Settings -> Look.")
+        print(f"Open Herdr Desktop and select '123 Dispatch' ({LAYOUT_NAME}) in Settings -> Look.")
     return 0
 
 

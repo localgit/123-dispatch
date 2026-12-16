@@ -343,7 +343,7 @@
       }
     }
   ],
-  "title": "Mission Control",
+  "title": "123 Dispatch",
   "background": "#f2f2f2",
   "theme": "terminal-black",
   "terminal_padding": [
@@ -355,5 +355,5 @@
     12,
     16
   ],
-  "preview": "layouts/mission-control.svg"
+  "preview": "layouts/123-dispatch.svg"
 }

@@ -1,8 +1,8 @@
-# Mission Control
+# 123 Dispatch
 
-A calm, high-signal 3-column layout for Herdr Desktop designed for running multiple spaces and multi-agent teams side by side: a Spaces and Agents sidebar, a live Mission Control status board (stacked with Files), and a pure-black terminal — with a 1-click light/dark chrome toggle that keeps the terminal pure `#000000` in both modes.
+A calm, high-signal 3-column layout for Herdr Desktop (by 123 Enterprises) designed for dispatching and coordinating multiple spaces and multi-agent teams side by side: a Spaces and Agents sidebar, a live 123 Dispatch status board (stacked with Files), and a pure-black terminal — with a 1-click light/dark chrome toggle that keeps the terminal pure `#000000` in both modes.
 
-![Mission Control](preview.png)
+![123 Dispatch](preview.png)
 
 ## What you see
 
@@ -15,9 +15,9 @@ A calm, high-signal 3-column layout for Herdr Desktop designed for running multi
      - Stacked vertically with a draggable 1 px divider between **Spaces** (weight 1, min 90 px) and **Agents** (weight 1, min 90 px), plus a 32 px **Footer** with a machine switcher (`This computer` or remote host name) on the left and a Settings gear icon on the right (accent dot when an update is ready).
      - **Spaces:** Top `Search or run` quick-launcher button (28 px tall, shows palette shortcut when width ≥ 210 px), `Spaces` heading with a cycleable sort pill (`Active ▾`, `Recent`, `Newest`, `A-Z`, `Manual`) and `+` button. Each row (30 px tall; 28 px indented for linked git worktrees) shows a 9 px space color square (or 18 px letter/emoji badge when `Space marks` is `Letter`), the full space name, compact git ahead/behind counts (`↑N` / `↓N`, full branch in tooltip), and a live status mark on the right.
      - **Agents:** `Agents <count>` heading (plus `<N> needs you` when grouped by space) with an `All / This space` scope toggle pill and a Priority / Grouped-by-space sort button. Under Priority sort, agents group into **Pinned**, **Needs you**, **Working**, **Done**, and **Idle** (Idle defaults collapsed unless `This space` is active or toggled open). Each 30 px row leads with a 7 px space color swatch (when showing all spaces), program icon, bold role/tab name, dimmed `· <space>` tail, elapsed time (or Pin icon on hover), and status mark. Sub-agent helpers nest below their parent with 26 px rows and tree connectors.
-  2. **Mission Control / Files panel (weight 1, min 280 px, `#ffffff` light / `#1b1e24` dark):**
+  2. **123 Dispatch / Files panel (weight 1, min 280 px, `#ffffff` light / `#1b1e24` dark):**
      - Stack holding `packet-board` (default) and Herdr's built-in `files` browser (`bare: true`, `#1b1e24` block background so dark syntax/text stays legible in both chrome modes).
-     - **Mission Control board:** 32 px header (`Mission Control`, live pill badge such as `2 live` / `1 needs you` / `All idle`, and `×` collapse button). Scrollable body shows:
+     - **123 Dispatch board:** 32 px header (`123 Dispatch`, live pill badge such as `2 live` / `1 needs you` / `All idle`, and `×` collapse button). Scrollable body shows:
        - Feature/phase banner (`feature`, `phase`, git branch, and a live banner such as `Needs your input: …` or `Lead waiting on: …`).
        - `LIVE TEAM (CLICK TO FOCUS)` wrap strip of clickable seat chips (`status dot/spinner + role name + terminal address`, highlighted border when focused/working/blocked).
        - `ACTIVE PASSES (N)` (or `ACTIVE AGENTS (N)` without `board.json`) cards showing `From › To` role pills, live status pill, bold title, up to 4 concise bullets, clickable `Inspect <tN>` and artifact/mockup open buttons, and relative elapsed age.
@@ -36,16 +36,16 @@ A calm, high-signal 3-column layout for Herdr Desktop designed for running multi
 - **Clicks, drags, wheels, and keyboard:**
   - **Tabs:** Click selects (`tab.select`); drag onto another tab reorders (`tab.move`); double-click renames (`tab.rename`); right-click opens Herdr's tab context menu; `×` closes (`tab.close`); scroll wheel switches tabs (`tab.prev` / `tab.next`).
   - **Top-bar panel toggles:** Clicking **Files** or **Board** toggles that stack child and remembers the last open panel per space in `localStorage`. Hiding the panel automatically ensures `main` (Terminal) is visible so the workspace is never blank; hiding **Terminal** ensures `panel` (defaulting to `board`) is visible so the remaining pane fills the window.
-  - **Light/dark chrome toggle:** Clicking the top-bar **Moon/Sun** button, selecting **Chrome appearance** in the Columns popup, or running `mission-tabs.toggle_appearance` (exposed in the Command Palette under `Mission Control` as `Toggle light/dark chrome`) flips the chrome layout nodes (`root`, `sidebar`, `sidebar-lists` divider, `panel`, `columns` background/corners/divider) via `layout.set` and persists `shared("mission.appearance")`, keeping `main` pure `#000000`.
+  - **Light/dark chrome toggle:** Clicking the top-bar **Moon/Sun** button, selecting **Chrome appearance** in the Columns popup, or running `mission-tabs.toggle_appearance` (exposed in the Command Palette under `123 Dispatch` as `Toggle light/dark chrome`) flips the chrome layout nodes (`root`, `sidebar`, `sidebar-lists` divider, `panel`, `columns` background/corners/divider) via `layout.set` and persists `shared("mission.appearance")`, keeping `main` pure `#000000`.
   - **Column reorder popup:** Clicking the top-right **Columns** icon opens a 256×382 popup listing all 6 permutations of `[sidebar, panel, main]`, panel visibility toggles, and the chrome appearance toggle. Selecting a permutation reorders `columns.children` via `layout.set`; `Esc` closes the popup.
   - **Spaces:** Click selects (`space.select`); right-click opens the space menu (Rename, New/Open/Remove worktree when in git, Color swatches, Close); dragging reorders within the same machine when sort mode is `Manual` (`space.move`). Clicking the sort pill cycles `Active → Recent → Newest → A-Z → Manual` (`shared("spaces.sort")`).
   - **Agents:** Click focuses (`pane.focus` for top-level agents, `terminal.peek` for non-pane helpers); hover reveals a Pin/Unpin button (`hc label <addr> herdr.pinned=1`); clicking the helper chevron folds/unfolds helpers (unless a helper is `blocked`, which stays forced visible). Clicking `All / This space` toggles `shared("agents.scope")`.
-  - **Mission Control board:** Clicking a seat chip or `Inspect <tN>` runs `agent.focus`. Clicking an artifact/mockup/receipt button runs `open <path>` locally. Clicking `COMPLETED (N)` toggles the completed list; clicking `×` hides `panel` (ensuring `main` is visible).
+  - **123 Dispatch board:** Clicking a seat chip or `Inspect <tN>` runs `agent.focus`. Clicking an artifact/mockup/receipt button runs `open <path>` locally. Clicking `COMPLETED (N)` toggles the completed list; clicking `×` hides `panel` (ensuring `main` is visible).
 - **Motion:** Native GPU spinner rotations only (`svg("mods/workspace-chrome/spinner.svg").spin(900)` / `spin(1100)`). No timer-driven UI animations.
 
 ## Built from
 
-- **Layout (`layouts/mission-control.json` + `layouts/mission-control.svg`):**
+- **Layout (`layouts/123-dispatch.json` + `layouts/123-dispatch.svg`):**
   - Root `column` (`id: "root"`, `theme: "terminal-black"`, `titlebar: "none"`, `traffic_lights: [12, 16]`, `terminal_padding: [6, 18]`, `background: "#f2f2f2"`).
   - Declared `options`: `pane_gaps` (`off` | `4` | `8` | `12`, applying `main.content.pane.{gap, border, corners}` with `outside: "#000000"`), `space_marks` (`color` | `letter`), and `helpers` (`show` | `folded`).
   - Tree:
@@ -71,14 +71,14 @@ A calm, high-signal 3-column layout for Herdr Desktop designed for running multi
 - **Do not use layout `options.*.set` on dividers:** Setting `divider` via a layout option locks divider dragging in Herdr. That is why light/dark switching uses `layout.set` (same mechanism as column reordering) so all dividers remain freely draggable.
 - **Built-in `files` mod legibility:** Herdr's shipped `files` mod reads `theme()` (which inherits `terminal-black`'s light `#e6edf3` foreground). The `files` block therefore sets `"background": "#1b1e24"` explicitly so file listings and previews stay readable in light chrome mode too.
 - **`board.json` is optional:** Without `artifacts/board.json`, `packet-board` synthesizes live active cards from `agents()`. Clicking artifact/receipt buttons uses macOS `open` and is hidden for remote-machine spaces (`!on`).
-- **Layout naming:** The public layout file is `layouts/mission-control.json` (not `mission.json`) to avoid colliding with personal or example layouts.
+- **Layout naming:** The public layout file is `layouts/123-dispatch.json` (and `title: "123 Dispatch"`) so it never collides with Herdr's built-in `main` or `mission` layouts.
 - **Assumptions & limits:** Built for Herdr Desktop `0.1.21+`. Assumes `git` is available for branch/ahead-behind indicators and macOS `open` for clickable board artifacts. `packet-board` displays up to 4 bullets per active card and polls `board.json` every 4 s as a fallback when `artifacts/` does not yet exist. Does not modify `keys.json` or `settings.json`.
 
 ## Done when
 
 - `herdr-app check` passes with zero errors on `mods/mission-side`, `mods/mission-tabs`, and `mods/packet-board`.
-- Switching to `mission-control` shows `Sidebar · Board · Terminal` with light chrome (`#f2f2f2` / `#ffffff`) and a pure `#000000` terminal, and `herdr-app status` reports `"errors": []`.
-- Clicking the top-bar Moon/Sun icon (or running `herdr-app do mission-tabs.toggle_appearance`) flips the top bar, sidebar, dividers, rounded corners, popups, and Mission Control board between light and dark chrome while keeping the terminal `#000000` and all dividers draggable.
+- Switching to `123-dispatch` shows `Sidebar · Board · Terminal` with light chrome (`#f2f2f2` / `#ffffff`) and a pure `#000000` terminal, and `herdr-app status` reports `"errors": []`.
+- Clicking the top-bar Moon/Sun icon (or running `herdr-app do mission-tabs.toggle_appearance`) flips the top bar, sidebar, dividers, rounded corners, popups, and 123 Dispatch board between light and dark chrome while keeping the terminal `#000000` and all dividers draggable.
 - Clicking the top-right **Columns** icon reorders `columns` into any of the 6 permutations via `layout.set`, and toggling **Board**, **Files**, or **Terminal** hides/shows the pane while expanding the remaining column to fill the window.
 - Clicking the `Spaces` sort pill cycles `Active → Recent → Newest → A-Z → Manual`, and clicking `All / This space` filters the Agents list.
 - Opening a space without `artifacts/board.json` shows live team chips and active agent cards from native telemetry; adding `artifacts/board.json` populates the feature header, active pass cards, and collapsible completed receipts.

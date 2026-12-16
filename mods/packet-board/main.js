@@ -720,7 +720,7 @@ export default class PacketBoard extends View {
               .items_center()
               .gap(6)
               .child(svg("mods/workspace-chrome/layers.svg").size(14).text_color(t.muted))
-              .child(div().text_size(12.5).font_medium().text_color(t.foreground).child("Mission Control"))
+              .child(div().text_size(12.5).font_medium().text_color(t.foreground).child("123 Dispatch"))
           )
           .child(
             h_flex()
@@ -748,7 +748,7 @@ export default class PacketBoard extends View {
                   .text_color(t.dim)
                   .hover(s => s.bg(t.hover).text_color(t.foreground))
                   .cursor_pointer()
-                  .tooltip("Hide Mission Control (expands terminal)")
+                  .tooltip("Hide 123 Dispatch (expands terminal)")
                   .on_click(() => {
                     const mainNode = findLayoutNode(layout(), "main");
                     if (mainNode?.hidden) run("layout.show", { id: "main" });
